@@ -44,7 +44,7 @@ const paymentLabels = { unissued: 'Не выставлен', unpaid: 'Не оп�
     <section class="invoice surface" aria-label="Счёт и оплата">
       <div class="invoice-head">
         <h2>
-          Счёт<span v-if="state.invoiceAvailable"> №{{ order.invoice.number }}</span>
+          Счёт<span v-if="state.invoiceAvailable"> №&nbsp;{{ order.invoice.number }}</span>
         </h2>
         <span class="badge" :class="state.payment">{{ paymentLabels[state.payment] }}</span>
       </div>
@@ -54,15 +54,25 @@ const paymentLabels = { unissued: 'Не выставлен', unpaid: 'Не оп�
           За {{ state.matchedCount }} из {{ state.items.length }} позиций. После подбора последней
           сумма может измениться.
         </p>
+        <p v-else-if="state.payment === 'paid'">
+          Оплата за {{ state.matchedCount }} позиций получена. В PDF указан статус на дату
+          выставления счёта.
+        </p>
         <p v-else>
           В счёте {{ state.matchedCount }} из {{ state.items.length }} позиций. На оставшуюся
           позицию будет отдельный счёт.
         </p>
-        <a class="download" :href="invoiceUrl" :download="order.invoice.filename">
+        <a
+          aria-describedby="invoice-note"
+          class="download"
+          :href="invoiceUrl"
+          :download="order.invoice.filename"
+        >
           <Download :size="19" />
           Скачать счёт
           <span>PDF</span>
         </a>
+        <small id="invoice-note">Учебный счёт, не для оплаты</small>
       </template>
       <div v-else class="waiting">
         <FileClock :size="33" :stroke-width="1.6" />
@@ -133,43 +143,35 @@ p {
 ol {
   list-style: none;
   padding: 0;
-  margin: 0 -7px;
+  margin: 0 30px;
   display: flex;
-  justify-content: space-between;
 }
 li {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+  display: grid;
+  grid-template-columns: 0;
+  justify-items: center;
   gap: 9px;
   font-size: 13px;
   font-weight: 600;
-  color: #5b6d88;
+  color: #4c5f7c;
   position: relative;
   flex: 1;
 }
-li:first-child,
 li:last-child {
-  flex: 0 0 72px;
+  flex: 0;
 }
-li::before,
-li::after {
+li:not(:last-child)::after {
   content: '';
   position: absolute;
   top: 11px;
   height: 2px;
-  width: 50%;
+  width: 100%;
   z-index: -1;
   background: #c1d1eb;
 }
-li::before {
-  left: 0;
+li.done:not(:last-child)::after {
+  background: var(--accent);
 }
-li::after {
-  right: 0;
-}
-li:first-child::before,
-li:last-child::after,
 .short {
   display: none;
 }
@@ -188,11 +190,6 @@ li:last-child::after,
   color: #164bd4;
   font-weight: 750;
 }
-.done::before,
-.done::after,
-.active::before {
-  background: var(--accent);
-}
 .done .point,
 .active .point {
   background: var(--accent);
@@ -208,8 +205,14 @@ li:last-child::after,
   border-radius: 50%;
   background: white;
 }
+.invoice small {
+  color: var(--muted);
+  font-size: 12px;
+  margin-top: 9px;
+  text-align: center;
+}
 .invoice {
-  padding: 25px 26px;
+  padding: 22px 26px 16px;
   display: flex;
   flex-direction: column;
 }
@@ -261,13 +264,13 @@ li:last-child::after,
   line-height: 1.25;
   font-weight: 800;
   letter-spacing: -0.045em;
-  margin: 18px 0 6px;
+  margin: 14px 0 6px;
 }
 .invoice p {
   font-size: 14px;
   color: var(--muted);
   line-height: 1.5;
-  margin-bottom: 22px;
+  margin-bottom: 16px;
 }
 .download {
   display: flex;
@@ -342,9 +345,15 @@ li:last-child::after,
     font-size: 30px;
     margin: 9px 0 3px;
   }
+  .invoice small {
+    grid-column: 2;
+    grid-row: 3;
+    align-self: start;
+  }
   .download {
     grid-column: 2;
-    grid-row: 1/4;
+    grid-row: 1/3;
+    align-self: end;
     margin: 0;
     padding-inline: 24px;
   }
@@ -365,53 +374,44 @@ li:last-child::after,
     gap: 22px;
   }
   .overview {
-    display: block;
+    gap: 8px;
   }
   .message {
     padding: 0;
   }
   .message h2 {
-    font-size: clamp(19px, 5vw, 23px);
-    max-width: 68%;
+    font-size: clamp(17px, 5vw, 23px);
   }
   .message p {
-    max-width: 68%;
     font-size: 13px;
     margin-top: 8px;
   }
   .overview img {
-    position: absolute;
-    top: 24px;
-    right: 7px;
     width: 32%;
-    margin: 0;
+    margin: 0 -8px 0 0;
+    flex-shrink: 0;
   }
   ol {
-    margin-inline: -11px;
+    margin-inline: 16px;
   }
   li {
     font-size: 11px;
     gap: 8px;
   }
-  li:first-child,
-  li:last-child {
-    flex-basis: 54px;
-  }
-  li:nth-child(3) {
-    flex: 1.55;
-  }
   .point {
     width: 20px;
     height: 20px;
   }
-  li::before,
-  li::after {
+  li:not(:last-child)::after {
     top: 9px;
   }
   .invoice {
     display: flex;
     align-items: stretch;
-    padding: 18px;
+    padding: 16px 18px 12px;
+  }
+  .invoice small {
+    align-self: center;
   }
   .invoice-head {
     justify-content: space-between;
@@ -426,17 +426,20 @@ li:last-child::after,
   .download {
     margin-top: 16px;
     height: 46px;
+    align-self: stretch;
   }
 }
-@media (max-width: 400px) {
+@media (max-width: 435px) {
   .long {
     display: none;
   }
   .short {
     display: block;
   }
-  li:nth-child(3) {
-    flex: 1;
+}
+@media (max-width: 374px) {
+  ol {
+    margin-inline: 12px;
   }
   li {
     font-size: 10px;

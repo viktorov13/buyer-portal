@@ -37,21 +37,16 @@ function selectStage(value: Stage) {
         Гектор
         <span>Кабинет покупателя</span>
       </div>
-      <button
-        class="buyer"
-        aria-haspopup="dialog"
-        :aria-label="'Реквизиты покупателя, ' + order.payer.name"
-        @click="details?.open()"
-      >
+      <button class="buyer" aria-haspopup="dialog" @click="details?.open()">
         <span class="company-icon"><Building2 :size="19" /></span>
-        <span class="company-name">{{ order.payer.name }}</span>
+        <span class="company-name">{{ order.payer.name }}<small>Реквизиты покупателя</small></span>
         <ChevronDown :size="16" />
       </button>
     </div>
   </header>
   <div class="wrap heading">
     <div class="number">
-      <h1>Заявка №{{ order.number }}</h1>
+      <h1>Заявка №&nbsp;{{ order.number }}</h1>
       <button
         class="icon-button"
         aria-label="Скопировать номер заявки"
@@ -147,6 +142,15 @@ function selectStage(value: Stage) {
 .buyer:hover {
   color: var(--accent);
 }
+.company-name {
+  text-align: left;
+}
+.company-name small {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 550;
+}
 .company-icon {
   display: grid;
   place-items: center;
@@ -240,15 +244,20 @@ dd {
     width: 30px;
     height: 30px;
   }
+  .company-name small {
+    font-size: 11px;
+    margin-top: 2px;
+    white-space: nowrap;
+  }
   .brand span {
     display: none;
   }
   .buyer {
     gap: 7px;
-    font-size: 13px;
+    font-size: 12px;
   }
   .company-name {
-    max-width: 135px;
+    max-width: min(45vw, 170px);
     text-align: left;
     line-height: 1.25;
   }

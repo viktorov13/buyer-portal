@@ -50,7 +50,8 @@ function delivery(eta: string) {
           :disabled="tab.count === 0"
           @click="filter = tab.id"
         >
-          {{ tab.label }} <span>{{ tab.count }}</span>
+          {{ tab.id === 'pending' && !state.invoiceAvailable ? 'Ожидают' : tab.label }}
+          <span>{{ tab.count }}</span>
         </button>
       </div>
       <div class="search">
@@ -85,13 +86,13 @@ function delivery(eta: string) {
         <tr v-for="item in results" :key="item.id" :class="{ pending: item.status === 'pending' }">
           <td class="id">{{ item.id }}</td>
           <td class="requested">
-            <span class="mobile-label">Ваша позиция №{{ item.id }}</span>
+            <span class="mobile-label">Ваша позиция №&nbsp;{{ item.id }}</span>
             {{ item.clientName }}
           </td>
           <td class="offered">
             <ArrowRight class="arrow" :size="17" />
             <template v-if="item.status === 'matched'">
-              <span class="mobile-label">Предложение поставщика</span>
+              <span class="mobile-label" aria-hidden="true">Предложение поставщика</span>
               {{ item.supplierName }}
               <span class="sku">Арт. {{ item.supplierSku }}</span>
             </template>
@@ -105,17 +106,20 @@ function delivery(eta: string) {
             </template>
           </td>
           <td class="qty">
-            <span class="mobile-label">Кол-во</span>{{ item.quantity }} {{ item.unit }}
+            <span class="mobile-label" aria-hidden="true">Кол-во</span>{{ item.quantity }}
+            {{ item.unit }}
           </td>
           <template v-if="item.status === 'matched'">
             <td class="price">
-              <span class="mobile-label">Цена за ед.</span>{{ money(item.unitPriceKopecks) }}
+              <span class="mobile-label" aria-hidden="true">Цена за ед.</span
+              >{{ money(item.unitPriceKopecks) }}
             </td>
             <td class="total">
-              <span class="mobile-label">Сумма</span>{{ money(item.lineTotalKopecks) }}
+              <span class="mobile-label" aria-hidden="true">Сумма</span
+              >{{ money(item.lineTotalKopecks) }}
             </td>
             <td class="eta">
-              <span class="mobile-label"><Truck :size="16" /> Отгрузка</span>
+              <span class="mobile-label" aria-hidden="true"><Truck :size="16" /> Отгрузка</span>
               <template v-if="item.shippingEta">
                 {{ delivery(item.shippingEta) }}
                 <span v-if="item.shippingEta.endsWith(' после оплаты')" class="condition"
