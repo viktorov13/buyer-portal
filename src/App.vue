@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import OrderHeader from './components/OrderHeader.vue'
+import OrderItems from './components/OrderItems.vue'
 import OrderSummary from './components/OrderSummary.vue'
 import { order, snapshot, type Stage } from './order'
 
@@ -13,6 +14,7 @@ document.title = 'Заявка №' + order.number + ' — Гектор'
   <OrderHeader v-model="stage" />
   <main class="wrap">
     <OrderSummary :stage="stage" :state="state" />
+    <OrderItems :key="stage" :state="state" />
   </main>
   <footer class="wrap">Учебные данные. Счёт не предназначен для оплаты.</footer>
 </template>
