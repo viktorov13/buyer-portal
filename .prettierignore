@@ -1,0 +1,5 @@
+package-lock.json
+src/order.json
+dist
+playwright-report
+test-results
